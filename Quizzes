@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Triagem de TDAH — Quiz 15 Perguntas</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7fbff;color:#0f172a;display:flex;justify-content:center;min-height:100vh;padding:20px}
+    .wrap{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:24px;max-width:900px;width:100%}
+    h1{margin-top:0;font-size:22px}
+    p.lead{color:#555;margin-bottom:18px}
+    .question{margin-bottom:14px;padding:12px;background:#f9fbfe;border:1px solid #e2e8f0;border-radius:8px}
+    .qtitle{font-weight:bold;margin-bottom:8px}
+    .choices{display:flex;flex-wrap:wrap;gap:8px}
+    .choice{flex:1 1 140px;padding:8px;border-radius:8px;border:1px solid #dbeafe;background:transparent;text-align:center;cursor:pointer}
+    .choice.selected{background:#2563eb;color:white;border-color:transparent}
+    .footer{margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    button{background:#2563eb;color:white;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+    .result{margin-top:18px;padding:14px;border-radius:10px;background:#f1f9ee;border:1px solid #dbeeda}
+    .result.warn{background:#fff7ed;border-color:#ffedd5}
+    .result.strong{background:#fff1f2;border-color:#ffd7de}
+    .small{font-size:13px;color:#666}
+    @media(max-width:600px){.choices{flex-direction:column}.choice{flex:auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Quiz de Triagem de TDAH (15 Perguntas)</h1>
+    <p class="lead">Responda às questões pensando em como você se sentiu nos últimos 6 meses. Este teste é apenas para triagem, não substitui avaliação médica.</p>
+    
+    <form id="quiz" onsubmit="return false;">
+      <div id="questions"></div>
+      <div class="footer">
+        <div class="small">Suas respostas ficam apenas no seu navegador.</div>
+        <button id="calcBtn" type="button">Ver resultado</button>
+      </div>
+    </form>
+
+    <div id="output"></div>
+
+    <hr style="margin:20px 0">
+    <p class="small"><strong>Aviso:</strong> Este questionário é apenas uma ferramenta de triagem baseada na escala ASRS-18 (adaptada). Ele não faz diagnóstico. Se os resultados indicarem risco, procure avaliação com psicólogo ou psiquiatra.</p>
+  </div>
+
+<script>
+const questions = [
+  // Desatenção
+  "1. Com que frequência você tem dificuldade em prestar atenção em detalhes ou comete erros por descuido em trabalhos?",
+  "2. Com que frequência você tem dificuldade em manter a atenção em tarefas repetitivas ou longas?",
+  "3. Com que frequência você parece não escutar quando alguém fala diretamente com você?",
+  "4. Com que frequência você não segue instruções até o fim ou deixa tarefas inacabadas?",
+  "5. Com que frequência você tem dificuldade em organizar tarefas e atividades?",
+  "6. Com que frequência você evita ou adia atividades que exigem esforço mental prolongado?",
+  "7. Com que frequência você perde coisas necessárias para suas tarefas (ex.: chaves, celular)?",
+  "8. Com que frequência você se distrai facilmente por estímulos externos?",
+  
+  // Hiperatividade / impulsividade
+  "9. Com que frequência você se remexe, balança mãos/pés ou se sente inquieto quando precisa ficar sentado?",
+  "10. Com que frequência você se levanta em situações em que deveria permanecer sentado?",
+  "11. Com que frequência você se sente agitado ou como se estivesse 'a mil por hora'?",
+  "12. Com que frequência você fala demais em situações sociais?",
+  "13. Com que frequência você interrompe os outros quando estão falando?",
+  "14. Com que frequência você responde precipitadamente antes que a pergunta seja concluída?",
+  "15. Com que frequência você tem dificuldade em esperar sua vez (em filas, trânsito, jogos)?"
+];
+
+const choices = ["Nunca","Raramente","Às vezes","Frequentemente","Muito frequentemente"];
+
+const qContainer = document.getElementById('questions');
+questions.forEach((q,i)=>{
+  const div = document.createElement('div');
+  div.className="question";
+  div.innerHTML = `<div class="qtitle">${q}</div>
+  <div class="choices">${choices.map((c,j)=>`<button type="button" class="choice" data-q="${i}" data-val="${j}">${c}</button>`).join('')}</div>`;
+  qContainer.appendChild(div);
+});
+
+// selecionar resposta
+qContainer.addEventListener('click',e=>{
+  const btn=e.target.closest('.choice'); if(!btn) return;
+  const group=btn.parentElement;
+  group.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+  btn.classList.add('selected');
+});
+
+function readAnswers(){
+  const selected=Array.from(document.querySelectorAll('.choice.selected'));
+  const answers=new Array(questions.length).fill(null);
+  selected.forEach(btn=>answers[+btn.dataset.q]=+btn.dataset.val);
+  return answers;
+}
+
+document.getElementById('calcBtn').addEventListener('click',()=>{
+  const answers=readAnswers();
+  if(answers.includes(null)){alert("Responda todas as perguntas.");return;}
+  const raw=answers.reduce((s,v)=>s+v,0); // 0–60
+  let text="", cls="result";
+  if(raw<=20){text="Pontuação baixa: poucos indícios de TDAH.";}
+  else if(raw<=35){text="Pontuação moderada: alguns sintomas presentes, fique atento." ;cls="result warn";}
+  else{text="Pontuação alta: sintomas consistentes com TDAH — procure avaliação profissional.";cls="result strong";}
+  document.getElementById('output').innerHTML=`<div class="${cls}"><strong>Pontuação total:</strong> ${raw}/60<br>${text}</div>`;
+});
+</script>
+</body>
+</html>
